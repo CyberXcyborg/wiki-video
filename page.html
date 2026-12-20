@@ -1,0 +1,56 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Wiki Video</title>
+<style>
+:root{--night:#0b1626;--deep:#060d18;--line:#24364f;--text:#f3ead8;--soft:#9fb0c6;--sun:#ffb757;--bad:#ff8f78}
+*{box-sizing:border-box;margin:0}
+body{min-height:100vh;background:linear-gradient(#0b1626,#13233b 62%,#3a2d45 100%) fixed;color:var(--text);font:17px/1.5 "Avenir Next",Avenir,"Segoe UI",system-ui,sans-serif;display:grid;place-items:center;padding:32px 24px}
+main{width:100%;max-width:980px;display:grid;grid-template-columns:minmax(0,1fr) 306px;gap:56px;align-items:center}
+h1{font-size:44px;line-height:1.08;font-weight:700;letter-spacing:-.5px;text-wrap:balance;margin-bottom:28px}
+label{display:block;font-weight:600;margin-bottom:8px}
+input{width:100%;min-height:56px;padding:0 18px;border-radius:12px;border:1.5px solid var(--line);background:var(--deep);color:var(--text);font:inherit}
+input::placeholder{color:#7e90a8}
+button,.get{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:0 30px;margin-top:14px;border:0;border-radius:12px;background:var(--sun);color:#241503;font:inherit;font-weight:700;text-decoration:none;cursor:pointer}
+button:hover,.get:hover{background:#ffc679}button:disabled{background:#33445c;color:#a9b8cb;cursor:default}
+:focus-visible{outline:3px solid #8fc6ff;outline-offset:3px}
+#watch{margin-top:14px;max-width:46ch}
+#msg{min-height:26px;margin-top:14px;color:var(--bad);font-weight:600}
+ol{list-style:none;padding:0;margin-top:10px}
+li{display:flex;gap:14px;align-items:baseline;padding:5px 0;color:#7e90a8}li::before{content:"";flex:none;width:11px;height:11px;border-radius:50%;border:1.5px solid currentColor;transform:translateY(1px)}
+li.now{color:var(--text);font-weight:600}li.now::before{background:var(--sun);border-color:var(--sun);animation:beat 1.3s infinite}li.ok{color:var(--soft)}li.ok::before{background:var(--soft)}
+@keyframes beat{50%{opacity:.3}}@media(prefers-reduced-motion:reduce){li.now::before{animation:none}}
+#win{width:306px;aspect-ratio:9/16;border-radius:22px;background:var(--deep);border:1.5px solid var(--line);overflow:hidden;position:relative;box-shadow:0 24px 60px #0008}
+#win img,#win video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#txt{position:absolute;inset:0;padding:22px 20px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;gap:9px;font-size:14.5px;line-height:1.42;color:var(--soft);overflow-wrap:anywhere}
+#txt p:last-child{color:var(--text)}
+#bar{height:6px;border-radius:3px;background:var(--line);margin-top:14px;overflow:hidden}#bar i{display:block;height:100%;width:0;background:var(--sun)}
+#left{color:var(--soft);font-size:15px;margin-top:8px;min-height:23px;font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}
+@media(max-width:780px){main{grid-template-columns:1fr;gap:32px;justify-items:center}section{width:100%}h1{font-size:34px}}
+</style></head><body><main>
+<section>
+ <h1>Paste a Wikipedia link. Get a finished video.</h1>
+ <form id="f"><label for="u">Wikipedia link</label><input id="u" name="link" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://en.wikipedia.org/wiki/Honey_bee" required>
+ <button id="go">Make video</button></form>
+ <a class="get" id="get" hidden>Download video</a>
+ <p id="watch" hidden><strong>Watch the whole video before you publish it.</strong> The AI can get a fact or a picture wrong. Compare every line with check-before-upload.md in the folder videos/<span id="dir"></span>.</p>
+ <p id="msg" role="alert"></p>
+ <ol id="steps" hidden></ol>
+</section>
+<section style="width:306px"><div id="win"><div id="txt"><p>Your video will appear here while it is being made.</p></div><img id="pic" alt="The scene that is being drawn now" hidden><video id="vid" controls playsinline hidden></video></div>
+ <div id="bar" hidden><i></i></div><p id="left" aria-live="polite"></p></section>
+</main><script>
+const $=i=>document.getElementById(i),KEY="__KEY__",STEPS=["Read the article","Find the facts","Write the story","Plan the scenes","Record voice and music","Draw the video"];let shown="",busy=false,first=0;
+const min=s=>s<60?"less than a minute":Math.round(s/60)+(Math.round(s/60)===1?" minute":" minutes");
+$("steps").innerHTML=STEPS.map(s=>`<li>${s}</li>`).join("");
+$("f").onsubmit=async e=>{e.preventDefault();$("msg").textContent="";$("go").disabled=true;try{const r=await fetch("/make",{method:"POST",headers:{"X-Key":KEY,"Content-Type":"application/json"},body:JSON.stringify({link:$("u").value})}),j=await r.json();if(!r.ok)throw Error(j.error);shown="";first=0}catch(x){$("msg").textContent=x instanceof TypeError?"The program is not running. Double-click “Start Wiki Video” again.":x.message;$("go").disabled=busy}look()};
+function text(L){$("txt").replaceChildren(...L.map(s=>{const p=document.createElement("p");p.textContent=s;return p}))}
+async function look(){let j;try{j=await(await fetch("/status")).json()}catch{$("left").textContent="The program was closed. Double-click “Start Wiki Video” to start it again.";return}
+ busy=j.state==="working";$("go").disabled=busy;$("go").textContent=busy?"Making your video…":j.state==="done"?"Make another video":"Make video";$("steps").hidden=j.state==="idle";
+ [...$("steps").children].forEach((l,i)=>l.className=j.state==="done"||i+1<j.step?"ok":busy&&i+1===j.step?"now":"");
+ const draws=busy&&j.step===6&&j.done>0;$("bar").hidden=!draws;$("get").hidden=$("watch").hidden=j.state!=="done";
+ if(busy){$("vid").hidden=true;$("vid").pause();shown="";if(draws){if(!first)first=j.now-.001;$("pic").src="/frame.jpg?"+j.done;$("pic").hidden=false;$("bar").firstChild.style.width=100*j.done/j.total+"%";const rate=(j.now-first)/Math.max(1,j.done-(look.n??=j.done));$("left").textContent=`Drawing picture ${j.done} of ${j.total}`+(j.done-look.n>40?`, ${min(rate*(j.total-j.done))} left`:"")}
+  else{first=0;look.n=undefined;$("pic").hidden=true;text(j.log.map(s=>s.replace(/^\d\/6 /,"").trim()).filter(Boolean).slice(-14));$("left").textContent=j.title?`${j.title}. Working for ${min(j.now-j.started)}.`:"Starting…"}}
+ if(j.state==="done"&&shown!==j.file){shown=j.file;const p=j.file.split("/").map(encodeURIComponent).join("/");$("get").href="/download/"+p;$("dir").textContent=j.file.split("/")[0];$("pic").hidden=true;$("vid").src="/video/"+p;$("vid").hidden=false;$("left").textContent=`Finished in ${min(j.took)}.`}
+ if(j.state==="error"){$("msg").textContent=j.error;$("pic").hidden=true;text(["Your video will appear here while it is being made."]);$("left").textContent=""}
+ }
+look();setInterval(look,1000);
+</script></body></html>

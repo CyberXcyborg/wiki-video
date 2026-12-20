@@ -1,0 +1,17 @@
+{
+ "backdrop":{"space":"outer space with stars","night":"night sky with Milky Way","dawn":"soft orange early morning","day":"blue sky with clouds","sunset":"dramatic red evening","storm":"dark grey storm clouds","underwater":"deep blue sea water","studio":"plain dark background with soft light, for objects and tiny things"},
+ "ground":{"none":"floating, no ground","plain":"flat land","hills":"grassy hills","desert":"sand dunes","mountains":"mountain range behind","sea":"ocean surface","ice":"snow and ice","forest":"trees behind","skyline":"modern city lights behind"},
+ "subject":{
+  "galaxy":"spiral galaxy","earth":"planet Earth","planet":"dead rocky planet","gas_giant":"planet with rings","moon":"the Moon","sun":"a star or the Sun","black_hole":"black hole","asteroid":"space rock","comet":"comet with tail","satellite":"satellite or space probe","rocket":"rocket","telescope":"radio telescope dish",
+  "person":"one human","crowd":"many people","army":"soldiers with spears","statue":"stone statue of a person","robot":"robot or AI",
+  "temple":"Greek or Roman temple with columns","pyramid":"pyramid","castle":"medieval castle","city":"tall buildings","house":"small house or village","tower":"tall tower","factory":"factory with chimneys","bridge":"bridge",
+  "ship":"sailing ship","airplane":"airplane","car":"car","train":"train",
+  "crown":"crown, king, empire","sword":"sword, war","book":"book, writing, knowledge","coins":"gold coins, money, trade","clock":"clock, time","hourglass":"hourglass, time running out","scales":"balance scales, law, comparison","flag":"flag, nation","gears":"gears, machine, engine","lightbulb":"light bulb, idea, electricity","chip":"computer chip","flask":"laboratory flask, chemistry",
+  "volcano":"volcano","mountain":"mountain","tree":"tree","fish":"school of fish","birds":"flock of birds","whale":"whale","dinosaur":"dinosaur",
+  "cell":"living cell","bacteria":"bacteria","virus":"virus","dna":"DNA, genes","neuron":"nerve cells, brain","atom":"atom","molecule":"molecule","crystal":"crystal, mineral, ice","network":"connected network, internet","signal":"radio or sound waves spreading"},
+ "count":{"one":"one","few":"three","many":"a large group"},
+ "action":{"still":"stays","spin":"turns slowly","grow":"gets bigger","vanish":"shrinks and disappears","multiply":"more and more appear","rise":"moves up","sink":"sinks down"},
+ "effect":{"none":"nothing","dust":"floating dust","rain":"rain","snow":"snow","embers":"glowing sparks, ash","fire":"burning fire","explosion":"explosion, impact","bubbles":"bubbles","lights":"many warm lights","swarm":"glowing particles flying around"},
+ "camera":{"static":"calm","push_in":"moves closer, focus","pull_out":"moves away, loneliness or scale","orbit":"circles around","rise_up":"lifts up, power","top_down":"looks from above"},
+ "color":{"blue":"cold, calm","gold":"warm, rich, ancient","red":"danger, war","green":"life, nature","purple":"mystery","teal":"science, technology","white":"neutral"}
+}

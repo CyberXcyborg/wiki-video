@@ -1,0 +1,43 @@
+<!doctype html><meta charset="utf-8">
+<style>
+*{margin:0;box-sizing:border-box}body{width:1080px;height:1920px;background:#000;overflow:hidden;position:relative;font-family:"Avenir Next","Helvetica Neue",Arial,sans-serif;color:#fff;text-align:center}canvas{position:absolute;inset:0}
+#cap{position:absolute;left:100px;right:140px;top:1290px;font-size:58px;font-weight:600;line-height:1.22;text-wrap:balance;text-shadow:0 2px 6px #000,0 0 14px #000,0 0 28px #000,0 0 50px #000}
+#stat{position:absolute;left:60px;right:60px;top:250px}#stat b{display:block;font-weight:700;line-height:1.04;letter-spacing:-1px;text-wrap:balance;text-shadow:0 3px 10px #000a,0 0 40px #000}#stat i{display:block;font-style:normal;font-weight:600;font-size:42px;line-height:1.2;margin-top:16px;color:#e6eefb;text-wrap:balance;text-shadow:0 0 6px #000,0 0 14px #000,0 0 30px #000}
+#data{position:absolute;left:90px;right:130px;top:560px;text-align:left}
+.bar{margin-bottom:34px}.bar div{display:flex;justify-content:space-between;font-size:40px;font-weight:600;margin-bottom:10px;text-shadow:0 0 12px #000}.bar s{display:block;height:44px;border-radius:8px;transform-origin:left}
+.ev{display:flex;gap:34px;align-items:center;margin-bottom:38px;padding-left:34px;border-left:6px solid}.ev b{font-size:62px;min-width:210px}.ev span{font-size:40px;font-weight:600;line-height:1.2;text-shadow:0 0 12px #000}
+</style><body><div id="stat"><b></b><i></i></div><div id="data"></div><div id="cap"></div>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+import {build,ss,PAL,KEYS} from './parts.js';import {shoot as act,SHOTS,FIGS} from './shots.js';import {scene2d,NOUNS,SOLO,PAIR,knows} from './scene2d.js';
+const W=1080,H=1920,$=q=>document.querySelector(q),TL=await (await fetch(new URLSearchParams(location.search).get('t'))).json();
+window.keys={...KEYS,nouns:NOUNS,solo:SOLO,pair:PAIR,shots:Object.keys(SHOTS),figs:FIGS};
+const r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setSize(W,H);r.toneMapping=THREE.ACESFilmicToneMapping;document.body.prepend(r.domElement);
+const comp=new EffectComposer(r,new THREE.WebGLRenderTarget(W,H,{type:THREE.HalfFloatType,samples:4})),rp=new RenderPass(new THREE.Scene(),new THREE.PerspectiveCamera()),bloom=new UnrealBloomPass(new THREE.Vector2(W,H),.42,.6,.6);
+const fin=new ShaderPass({uniforms:{tDiffuse:{value:null},f:{value:0},fade:{value:1}},vertexShader:`varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,fragmentShader:`uniform sampler2D tDiffuse;uniform float f,fade;varying vec2 v;float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}void main(){vec3 c=texture2D(tDiffuse,v).rgb;vec2 p=v-.5;c*=1.-dot(p,p)*.9;c=c*fade+(h(v*vec2(1080.,1920.)+f*1.7)-.5)*.026;gl_FragColor=vec4(c,1.);}`});
+for(const p of[rp,bloom,new OutputPass(),fin])comp.addPass(p);
+const env=new THREE.PMREMGenerator(r).fromScene(new RoomEnvironment(),.04).texture;
+// a drawn scene is painted on one canvas and goes through the same glow, vignette and grain as the 3D shots
+const pad=document.createElement('canvas');pad.width=W;pad.height=H;const ink=pad.getContext('2d'),tex=new THREE.CanvasTexture(pad);tex.colorSpace=THREE.SRGBColorSpace;tex.generateMipmaps=false;tex.minFilter=THREE.LinearFilter;
+const flat=new THREE.Scene(),fcam=new THREE.OrthographicCamera(-1,1,1,-1,0,2);fcam.position.z=1;flat.add(new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.MeshBasicMaterial({map:tex,toneMapped:false})));
+const drawn=(s,i)=>{const d=scene2d(s.scene.plan,s.dur,i+(TL.seed||0),ink);return{sc:flat,cam:fcam,bloom:.3,fixed:1,flat:1,sounds:d.sounds,up(l){d.draw(l);tex.needsUpdate=true}}};
+const S=[];for(const[i,s]of TL.scenes.entries())S.push(s.scene.plan&&!s.scene.photo?drawn(s,i):s.scene.shot&&s.scene.shot!=='object'&&!s.scene.photo?act(s.scene,s.dur,i):await build(s.scene,s.dur,i,env));
+const shoot=(i,l)=>{const X=S[i];X.up(l,l/TL.scenes[i].dur);rp.scene=X.sc;rp.camera=X.cam;bloom.strength=X.bloom;bloom.threshold=X.flat?.86:.6;r.toneMapping=X.flat?THREE.NoToneMapping:THREE.ACESFilmicToneMapping;r.toneMappingExposure=X.exp||1;comp.render()};
+// auto exposure: measure each scene once and correct frames that are too dark or too bright
+const pc=document.createElement('canvas');pc.width=54;pc.height=96;const px=pc.getContext('2d',{willReadFrequently:true});
+const measure=(i,u)=>{shoot(i,TL.scenes[i].dur*u);px.drawImage(r.domElement,0,0,54,96);const d=px.getImageData(5,20,44,48).data,a=[];for(let k=0;k<d.length;k+=4)a.push((d[k]*.3+d[k+1]*.59+d[k+2]*.11)/255);a.sort((x,y)=>x-y);return{mean:a.reduce((x,y)=>x+y)/a.length,hi:a[a.length*.94|0]}};
+window.report=S.map((X,i)=>{if(X.fixed)return{hi:1,mean:0,exp:1};let m;for(let k=0;k<4;k++){const A=measure(i,.35),B=measure(i,.6);m=A.hi>B.hi?A:B;let g=1;if(m.hi<.34)g=Math.min(1.7,.42/Math.max(m.hi,.05));else if(m.mean>.5)g=.75;if(g===1)break;X.exp=Math.min(2.3,Math.max(.4,(X.exp||1)*g))}return{...m,exp:X.exp||1}});
+const sb=$('#stat'),B=sb.children[0],I=sb.children[1],Cp=$('#cap'),D=$('#data');let cur=-1;
+const esc=s=>String(s??'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+function enter(i){cur=i;const s=TL.scenes[i].scene,c=PAL[s.color]?.[0]||'#4aa3ff';B.textContent=s.title||'';I.textContent=s.label||'';let z=124;B.style.fontSize=z+'px';while((B.scrollWidth>B.clientWidth+1||B.offsetHeight>z*2.3)&&z>56)B.style.fontSize=(z-=4)+'px';
+ const it=s.items||[];if(s.layout==='bars'){const m=Math.max(...it.map(x=>x.value));D.innerHTML=it.map(x=>`<div class="bar"><div><span>${esc(x.name)}</span><span>${esc(x.show)}</span></div><s style="background:${c};width:${Math.max(1.5,x.value/m*100)}%"></s></div>`).join('')}
+ else if(s.layout==='timeline')D.innerHTML=it.map(x=>`<div class="ev" style="border-color:${c}"><b>${esc(x.show)}</b><span>${esc(x.name)}</span></div>`).join('');else D.innerHTML='';D.style.top=Math.max(540,sb.offsetTop+sb.offsetHeight+50)+'px'}
+window.duration=TL.duration;window.draw=t=>{let i=TL.scenes.findLastIndex(s=>t>=s.start-1e-6);const T=TL.scenes[i],l=t-T.start;if(i!==cur)enter(i);
+ const last=i===TL.scenes.length-1;fin.uniforms.f.value=Math.round(t*30)%997;fin.uniforms.fade.value=(last?1-ss(T.dur-.8,T.dur-.08,l):1)*(['bars','timeline'].includes(T.scene.layout)?.45:1);shoot(i,l);
+ const end=last?1-ss(T.dur-.8,T.dur-.1,l):1;sb.style.opacity=(i?ss(.05,.35,l):1)*end;[...D.children].forEach((e,k)=>{const q=ss(0,.45,l-.25-k*Math.min(.9,T.dur*.6/D.children.length));e.style.opacity=q*end;const s=e.querySelector('s');if(s)s.style.transform=`scaleX(${q})`;else e.style.transform=`translateX(${(1-q)*40}px)`});
+ const c=T.caps.find((c,k)=>t>=c.a-.04&&t<Math.min(c.b+.22,T.caps[k+1]?.a-.04||1e9));Cp.textContent=c?c.text:''};
+window.sounds=S.flatMap((X,i)=>(X.sounds||[]).map(s=>({...s,t:+(s.t+TL.scenes[i].start).toFixed(2),end:TL.scenes[i].start+TL.scenes[i].dur})));draw(0);window.ready=true;
+</script>

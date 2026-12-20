@@ -1,0 +1,7 @@
+.venv/
+models/
+node_modules/
+videos/
+test/out/
+__pycache__/
+.DS_Store
