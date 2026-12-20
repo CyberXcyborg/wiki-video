@@ -6,6 +6,8 @@ Paste a Wikipedia link. Get a finished 60-second vertical video with a story, dr
 
 It runs on your own Mac, with no account and no cost. The internet is used only to read the article and fetch its free photos.
 
+Wiki Video is free. If it helps you, you can [buy me a coffee](https://buymeacoffee.com/cyberxcyborg).
+
 ## Example
 
 [![Four scenes from the example video about the Emu War](docs/example-emu-war.jpg)](docs/example-emu-war.mp4)

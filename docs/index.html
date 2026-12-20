@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wiki Video: a Wikipedia link becomes a 60-second video</title>
+<meta name="description" content="A free program for Macs with an Apple chip. Paste a Wikipedia link and get a 60-second vertical video with story, drawn scenes, voice, music and captions.">
+<meta property="og:title" content="Wiki Video"><meta property="og:description" content="Paste a Wikipedia link. Get a 60-second video.">
+<meta property="og:image" content="https://cyberxcyborg.github.io/wiki-video/banner.jpg"><meta name="twitter:card" content="summary_large_image">
+<style>
+:root{--deep:#060d18;--line:#2c3f5c;--text:#f3ead8;--soft:#b3c1d4;--sun:#ffb757}
+*{box-sizing:border-box;margin:0}
+body{background:linear-gradient(#0b1626,#13233b 60%,#3a2d45);color:var(--text);font:18px/1.6 "Avenir Next",Avenir,"Segoe UI",system-ui,sans-serif;min-height:100vh}
+main,footer{max-width:1040px;margin:0 auto;padding:0 24px}
+.top{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:72px;align-items:center;padding:64px 0 88px}
+.name{font-weight:700;color:var(--sun);margin-bottom:14px}
+h1{font-size:clamp(38px,6vw,60px);line-height:1.06;letter-spacing:-1px;text-wrap:balance}
+h2{font-size:30px;line-height:1.2;margin-bottom:18px}
+.top p.lead{color:var(--soft);font-size:20px;margin:22px 0 30px;max-width:34em}
+.go{display:flex;flex-wrap:wrap;gap:14px}
+.b{display:inline-flex;align-items:center;min-height:54px;padding:0 26px;border-radius:12px;background:var(--sun);border:2px solid var(--sun);color:#241503;font-weight:700;text-decoration:none}
+.b:hover{background:#ffc679;border-color:#ffc679}.b.two{background:none;color:var(--text);border-color:#5b7296}.b.two:hover{border-color:var(--text)}
+a{color:var(--sun)}:focus-visible{outline:3px solid #8fc6ff;outline-offset:3px}
+figure{width:100%;max-width:330px}
+video{display:block;width:100%;aspect-ratio:9/16;border-radius:22px;background:var(--deep);border:1.5px solid var(--line);box-shadow:0 24px 60px #0008}
+figcaption{color:var(--soft);font-size:15px;margin-top:12px}
+.more{display:grid;grid-template-columns:1fr 1fr;gap:56px 72px;padding:56px 0 72px;border-top:1px solid var(--line)}
+ol,ul{padding-left:1.3em}li{margin-bottom:8px}li::marker{color:var(--sun);font-weight:700}
+.more p+p{margin-top:12px}
+footer{color:var(--soft);font-size:15px;padding-top:28px;padding-bottom:48px}footer p+p{margin-top:8px}
+@media(max-width:820px){.top{grid-template-columns:1fr;gap:44px;padding:40px 0 56px}figure{margin:0 auto}.more{grid-template-columns:1fr;gap:44px}}
+</style></head><body>
+<main>
+<section class="top">
+ <div>
+  <p class="name">Wiki Video</p>
+  <h1>Paste a Wikipedia link. Get a <span style="white-space:nowrap">60-second</span> video.</h1>
+  <p class="lead">A free program for your Mac. It writes the story, draws the scenes, speaks the text and adds music, sound effects and captions.</p>
+  <div class="go"><a class="b" href="https://github.com/CyberXcyborg/wiki-video#install">Get it on GitHub</a><a class="b two" href="https://buymeacoffee.com/cyberxcyborg">Buy me a coffee</a></div>
+ </div>
+ <figure>
+  <video controls playsinline preload="metadata" poster="example-emu-war-poster.jpg" src="example-emu-war.mp4" aria-label="Example video about the Emu War, 59 seconds, with spoken text and captions"></video>
+  <figcaption>Made by the program from the article <a href="https://en.wikipedia.org/wiki/Emu_War">Emu War</a>. Turn the sound on.</figcaption>
+ </figure>
+</section>
+<section class="more">
+ <div><h2>How to use it</h2><ol><li>Start the program. A page opens in your browser.</li><li>Paste a Wikipedia link and press <strong>Make video</strong>.</li><li>Wait 10 to 20 minutes (measured on an M4 Mac with 24 GB).</li><li>Watch the video, then download it.</li></ol></div>
+ <div><h2>What you need</h2><ul><li>A Mac with an Apple chip (M1 or newer)</li><li>24 GB of memory recommended; 16 GB is not tested</li><li>12 GB of free disk space</li><li>Homebrew and Ollama, both free</li></ul></div>
+ <div><h2>It runs on your Mac</h2><p>No account and no cost. After the installation, the internet is used only to read the article and fetch its free photos.</p></div>
+ <div><h2>Watch before you publish</h2><p>An AI writes the text and plans the pictures, and both can be wrong. In the video above, the field is on fire at about 0:16, but the article does not mention a fire.</p><p>The program saves a list of every spoken line next to the article, so you can check the facts.</p></div>
+</section>
+</main>
+<footer>
+ <p>Example video: text facts from Wikipedia, "Emu War", <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Narration: AI voice (Kokoro). Animation: computer generated.</p>
+ <p>Not connected to Wikipedia or the Wikimedia Foundation.</p>
+</footer>
+</body></html>
